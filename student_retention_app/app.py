@@ -45,7 +45,7 @@ from src.risk_engine import (
     score_active_students,
 )
 
-LOGO_PATH = Path(__file__).resolve().parent / "assets" / "retentioniq_logo.png"
+LOGO_PATH = Path(__file__).resolve().parent / "retentioniq_logo.png"
 LINKEDIN_URL = "https://www.linkedin.com/in/adittarora/"
 LINKEDIN_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" '
