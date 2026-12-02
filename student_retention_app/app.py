@@ -1,9 +1,8 @@
 """RetentionIQ — Student Retention & Predictive Dropout Intelligence Platform.
 
-Modern SaaS-grade Python + Streamlit portfolio application harmonized with the
-RetentionIQ brand identity (Electric Azure → Vibrant Violet, Midnight Ink,
-pure white elevated surfaces). Enforces a consistent light SaaS theme across
-all browser/OS dark-mode settings.
+Modern SaaS-grade Python + Streamlit portfolio application with native Light & Dark
+theme switching, RetentionIQ brand styling, local scikit-learn ML models, and
+zero-leakage analytics.
 """
 
 from __future__ import annotations
@@ -72,7 +71,7 @@ def get_logo_base64() -> str:
 
 
 # ---------------------------------------------------------------------------
-# Page Configuration & Forced-Light RetentionIQ SaaS Design System
+# Page Configuration
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="RetentionIQ · Student Retention & Predictive Dropout Intelligence",
@@ -82,476 +81,6 @@ st.set_page_config(
 )
 
 LOGO_B64 = get_logo_base64()
-
-st.markdown(
-    """
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-
-        :root {
-            color-scheme: light !important;
-            --rq-midnight: #070B1E;
-            --rq-blue: #0070F3;
-            --rq-indigo: #2541E8;
-            --rq-violet: #6D28D9;
-            --rq-gradient: linear-gradient(135deg, #0070F3 0%, #2541E8 52%, #6D28D9 100%);
-            --rq-surface: #FFFFFF;
-            --rq-canvas: #F4F7FC;
-            --rq-border: #E2E8F4;
-            --rq-muted: #64748B;
-        }
-
-        /* Force consistent light SaaS canvas even in browser/OS Dark Mode */
-        html, body, .stApp,
-        [data-testid="stAppViewContainer"],
-        [data-testid="stAppViewContainer"] > .main,
-        [data-testid="stMain"] {
-            background-color: #F4F7FC !important;
-            color: #070B1E !important;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        }
-
-        /* Hide generic Streamlit top toolbar (Share, Star, Edit, GitHub, Fork, Menu) */
-        div[data-testid="stToolbar"],
-        div[data-testid="stDecoration"],
-        div[data-testid="stStatusWidget"],
-        .stAppToolbar,
-        #MainMenu,
-        footer {
-            display: none !important;
-            visibility: hidden !important;
-        }
-        header[data-testid="stHeader"] {
-            background: transparent !important;
-            height: 2.2rem !important;
-            pointer-events: none;
-        }
-        header[data-testid="stHeader"] button {
-            pointer-events: auto;
-            color: #070B1E !important;
-        }
-
-        .block-container {
-            padding-top: 1.5rem !important;
-            padding-bottom: 2.5rem !important;
-            padding-left: 2rem !important;
-            padding-right: 2rem !important;
-            max-width: 1440px !important;
-        }
-
-        /* Force dark readable text on all Streamlit markdown/labels in Dark Mode */
-        .stApp p, .stApp li, .stApp span, .stApp label,
-        .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-        [data-testid="stMarkdownContainer"] {
-            color: #070B1E;
-        }
-        [data-testid="stCaptionContainer"], .stCaption {
-            color: #64748B !important;
-        }
-
-        /* Force white elevated cards for st.container(border=True) in Dark Mode */
-        [data-testid="stVerticalBlockBorderWrapper"] {
-            background-color: #FFFFFF !important;
-            border: 1px solid #E2E8F4 !important;
-            border-radius: 16px !important;
-            box-shadow: 0 2px 12px rgba(7, 11, 30, 0.035) !important;
-            padding: 0.35rem 0.45rem !important;
-        }
-
-        /* Sidebar SaaS Styling (immune to Dark Mode) */
-        section[data-testid="stSidebar"] {
-            background-color: #FFFFFF !important;
-            border-right: 1px solid #E2E8F4 !important;
-        }
-        section[data-testid="stSidebar"] > div {
-            background-color: #FFFFFF !important;
-        }
-        section[data-testid="stSidebar"] .block-container {
-            padding-top: 1.25rem !important;
-            padding-left: 1.25rem !important;
-            padding-right: 1.25rem !important;
-        }
-        section[data-testid="stSidebar"] label,
-        section[data-testid="stSidebar"] p,
-        section[data-testid="stSidebar"] span,
-        section[data-testid="stSidebar"] div[role="radiogroup"] label {
-            color: #0F172A !important;
-        }
-        section[data-testid="stSidebar"] [data-baseweb="select"] > div,
-        section[data-testid="stSidebar"] [data-baseweb="input"] > div,
-        .stApp [data-baseweb="select"] > div,
-        .stApp [data-baseweb="input"] > div {
-            background-color: #F8FAFC !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 10px !important;
-            color: #070B1E !important;
-        }
-        section[data-testid="stSidebar"] input,
-        .stApp input {
-            color: #070B1E !important;
-            -webkit-text-fill-color: #070B1E !important;
-        }
-        /* Override default Streamlit red radio/slider accents to RetentionIQ Indigo */
-        [data-baseweb="radio"] div[aria-checked="true"],
-        [data-baseweb="radio"] input:checked + div {
-            border-color: #2541E8 !important;
-        }
-        div[data-testid="stExpander"] {
-            background-color: #F8FAFC !important;
-            border: 1px solid #E2E8F4 !important;
-            border-radius: 12px !important;
-        }
-        div[data-testid="stExpander"] summary {
-            color: #070B1E !important;
-            font-weight: 600 !important;
-        }
-
-        .sidebar-workspace-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 0.85rem;
-            border-bottom: 1px solid #EEF2FA;
-            margin-bottom: 0.5rem;
-        }
-        .sidebar-workspace-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800;
-            font-size: 14px;
-            color: #070B1E !important;
-            letter-spacing: -0.01em;
-        }
-        .sidebar-workspace-tag {
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #2541E8 !important;
-            background: #EEF2FF;
-            padding: 3px 8px;
-            border-radius: 999px;
-        }
-        .sidebar-section-label {
-            font-size: 10.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #94A3B8 !important;
-            margin: 1.1rem 0 0.45rem 0;
-        }
-
-        /* Top Pure-White Brand Header with Electric-Blue-to-Violet Accent Bar */
-        .rq-topbar {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F4;
-            border-radius: 16px;
-            overflow: hidden;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 4px 20px rgba(7, 11, 30, 0.045);
-        }
-        .rq-accent-stripe {
-            height: 4px;
-            width: 100%;
-            background: var(--rq-gradient);
-        }
-        .rq-topbar-inner {
-            padding: 1.05rem 1.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        .rq-brand-logo {
-            height: 66px;
-            width: auto;
-            display: block;
-        }
-        .rq-topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .rq-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: #EFF6FF;
-            border: 1px solid #BFDBFE;
-            color: #1D4ED8 !important;
-            padding: 6px 13px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.01em;
-        }
-        .rq-status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #0070F3;
-            box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.22);
-            display: inline-block;
-        }
-        .linkedin-pill-btn {
-            display: inline-flex;
-            align-items: center;
-            background: #070B1E;
-            color: #FFFFFF !important;
-            text-decoration: none !important;
-            padding: 8px 16px;
-            border-radius: 10px;
-            font-size: 12.5px;
-            font-weight: 600;
-            transition: all 0.18s ease;
-            box-shadow: 0 2px 8px rgba(7, 11, 30, 0.14);
-        }
-        .linkedin-pill-btn:hover {
-            background: #0A66C2;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(10, 102, 194, 0.3);
-        }
-
-        /* Brand-Matched SaaS KPI Cards */
-        .kpi-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F4;
-            border-radius: 15px;
-            padding: 1.2rem 1.3rem;
-            box-shadow: 0 2px 10px rgba(7, 11, 30, 0.03);
-            transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-            position: relative;
-            overflow: hidden;
-            height: 100%;
-        }
-        .kpi-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: var(--rq-gradient);
-            opacity: 0;
-            transition: opacity 0.18s ease;
-        }
-        .kpi-card:hover {
-            border-color: #C7D2FE;
-            box-shadow: 0 8px 24px rgba(37, 65, 232, 0.08);
-            transform: translateY(-1px);
-        }
-        .kpi-card:hover::before {
-            opacity: 1;
-        }
-        .kpi-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.45rem;
-        }
-        .kpi-label {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: #64748B !important;
-        }
-        .kpi-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, rgba(0, 112, 243, 0.10), rgba(109, 40, 217, 0.12));
-            color: #2541E8 !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 15px;
-        }
-        .kpi-value {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.9rem;
-            font-weight: 800;
-            color: #070B1E !important;
-            letter-spacing: -0.025em;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.15;
-            margin-bottom: 0.55rem;
-        }
-        .kpi-foot {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .kpi-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px 9px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-        .badge-good { background: #ECFDF5; color: #059669 !important; }
-        .badge-warn { background: #FFFBEB; color: #D97706 !important; }
-        .badge-bad  { background: #FEF2F2; color: #DC2626 !important; }
-        .badge-info { background: #EFF6FF; color: #0070F3 !important; }
-        .kpi-sub {
-            font-size: 11.5px;
-            color: #64748B !important;
-        }
-
-        /* Segmented SaaS Pill Tab Bar */
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 8px;
-            background-color: #FFFFFF !important;
-            padding: 7px !important;
-            border-radius: 14px !important;
-            border: 1px solid #E2E8F4 !important;
-            margin-bottom: 1.25rem !important;
-            box-shadow: 0 2px 10px rgba(7, 11, 30, 0.03) !important;
-        }
-        .stTabs [data-baseweb="tab"] {
-            height: 38px !important;
-            border-radius: 9px !important;
-            padding: 0 18px !important;
-            font-size: 0.86rem !important;
-            font-weight: 600 !important;
-            color: #475569 !important;
-            background-color: transparent !important;
-            border: none !important;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-        .stTabs [data-baseweb="tab"]:hover {
-            background-color: #F1F5F9 !important;
-            color: #070B1E !important;
-        }
-        .stTabs [aria-selected="true"] {
-            background: var(--rq-gradient) !important;
-            color: #FFFFFF !important;
-            box-shadow: 0 4px 12px rgba(37, 65, 232, 0.28) !important;
-        }
-        .stTabs [aria-selected="true"] p {
-            color: #FFFFFF !important;
-        }
-        .stTabs [data-baseweb="tab-highlight"],
-        .stTabs [data-baseweb="tab-border"] {
-            display: none !important;
-        }
-
-        /* Primary buttons & download buttons */
-        .stButton > button[kind="primary"],
-        .stDownloadButton > button {
-            background: var(--rq-gradient) !important;
-            color: #FFFFFF !important;
-            border: none !important;
-            border-radius: 10px !important;
-            font-weight: 600 !important;
-            box-shadow: 0 3px 10px rgba(37, 65, 232, 0.22) !important;
-        }
-        .stButton > button[kind="primary"]:hover,
-        .stDownloadButton > button:hover {
-            opacity: 0.93 !important;
-        }
-
-        /* Section Typography & Cards */
-        .section-heading {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #070B1E !important;
-            margin: 0.2rem 0 0.15rem 0;
-        }
-        .section-sub {
-            font-size: 0.83rem;
-            color: #64748B !important;
-            margin-bottom: 0.75rem;
-        }
-        .strategy-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F4;
-            border-left: 4px solid #2541E8;
-            border-radius: 14px;
-            padding: 1.4rem 1.65rem;
-            box-shadow: 0 2px 12px rgba(7, 11, 30, 0.035);
-            color: #070B1E !important;
-        }
-        .creator-card {
-            background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
-            border: 1px solid #E2E8F4;
-            border-radius: 12px;
-            padding: 0.95rem 1rem;
-            margin-top: 1.25rem;
-        }
-        .creator-card a {
-            display: inline-flex;
-            align-items: center;
-            margin-top: 0.65rem;
-            background: var(--rq-gradient);
-            color: #FFFFFF !important;
-            text-decoration: none !important;
-            padding: 8px 12px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 600;
-            width: 100%;
-            justify-content: center;
-            transition: opacity 0.15s ease;
-        }
-        .creator-card a:hover { opacity: 0.92; }
-
-        .saas-footer {
-            margin-top: 2.25rem;
-            padding-top: 1rem;
-            border-top: 1px solid #E2E8F4;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            font-size: 0.82rem;
-            color: #64748B !important;
-        }
-        .saas-footer a {
-            color: #0070F3 !important;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .saas-footer a:hover { text-decoration: underline; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-def render_kpi_card(
-    label: str,
-    value: str,
-    badge_text: str,
-    badge_type: str = "info",
-    subtext: str = "",
-    icon: str = "●",
-    tooltip: str = "",
-) -> None:
-    """Render a RetentionIQ brand-styled SaaS KPI card."""
-    title_attr = f' title="{tooltip}"' if tooltip else ""
-    sub_html = f'<span class="kpi-sub">{subtext}</span>' if subtext else ""
-    st.markdown(
-        f"""
-        <div class="kpi-card"{title_attr}>
-            <div class="kpi-top">
-                <span class="kpi-label">{label}</span>
-                <span class="kpi-icon">{icon}</span>
-            </div>
-            <div class="kpi-value">{value}</div>
-            <div class="kpi-foot">
-                <span class="kpi-badge badge-{badge_type}">{badge_text}</span>
-                {sub_html}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -573,18 +102,125 @@ def run_ml_training(df_for_ml: pd.DataFrame) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Sidebar: Clean Workspace Controls + LinkedIn Creator Card
+# Theme Token Definitions (Light & Dark SaaS Modes)
+# ---------------------------------------------------------------------------
+THEMES = {
+    "light": {
+        "color_scheme": "light",
+        "canvas": "#F4F7FC",
+        "surface": "#FFFFFF",
+        "surface_alt": "#F8FAFC",
+        "border": "#E2E8F4",
+        "input_bg": "#F8FAFC",
+        "input_border": "#CBD5E1",
+        "text": "#070B1E",
+        "text_secondary": "#334155",
+        "muted": "#64748B",
+        "tab_hover": "#F1F5F9",
+        "pill_bg": "#EFF6FF",
+        "pill_border": "#BFDBFE",
+        "pill_text": "#1D4ED8",
+        "linkedin_bg": "#070B1E",
+        "linkedin_text": "#FFFFFF",
+        "logo_wrap_bg": "transparent",
+        "logo_wrap_pad": "0px",
+        "card_shadow": "0 2px 12px rgba(7, 11, 30, 0.04)",
+        "badge_good_bg": "#ECFDF5",
+        "badge_good_fg": "#059669",
+        "badge_warn_bg": "#FFFBEB",
+        "badge_warn_fg": "#D97706",
+        "badge_bad_bg": "#FEF2F2",
+        "badge_bad_fg": "#DC2626",
+        "badge_info_bg": "#EFF6FF",
+        "badge_info_fg": "#0070F3",
+        "creator_grad": "linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%)",
+        "popover_bg": "#FFFFFF",
+        "popover_hover": "#EFF6FF",
+    },
+    "dark": {
+        "color_scheme": "dark",
+        "canvas": "#0B1120",
+        "surface": "#111827",
+        "surface_alt": "#1E293B",
+        "border": "#243045",
+        "input_bg": "#1E293B",
+        "input_border": "#3B4A66",
+        "text": "#F8FAFC",
+        "text_secondary": "#E2E8F0",
+        "muted": "#94A3B8",
+        "tab_hover": "#1E293B",
+        "pill_bg": "rgba(0, 112, 243, 0.16)",
+        "pill_border": "rgba(56, 189, 248, 0.35)",
+        "pill_text": "#93C5FD",
+        "linkedin_bg": "#0A66C2",
+        "linkedin_text": "#FFFFFF",
+        "logo_wrap_bg": "#FFFFFF",
+        "logo_wrap_pad": "6px 14px",
+        "card_shadow": "0 4px 20px rgba(0, 0, 0, 0.35)",
+        "badge_good_bg": "rgba(16, 185, 129, 0.16)",
+        "badge_good_fg": "#34D399",
+        "badge_warn_bg": "rgba(245, 158, 11, 0.16)",
+        "badge_warn_fg": "#FBBF24",
+        "badge_bad_bg": "rgba(239, 68, 68, 0.18)",
+        "badge_bad_fg": "#F87171",
+        "badge_info_bg": "rgba(0, 112, 243, 0.18)",
+        "badge_info_fg": "#60A5FA",
+        "creator_grad": "linear-gradient(180deg, #162033 0%, #111827 100%)",
+        "popover_bg": "#1E293B",
+        "popover_hover": "#334155",
+    },
+}
+
+
+def apply_chart_theme(fig, dark_mode: bool):
+    """Adapt Plotly chart text, gridlines, and legends cleanly for Dark Mode."""
+    if not dark_mode:
+        return fig
+    fig.update_layout(
+        font=dict(color="#F8FAFC"),
+        title=dict(font=dict(color="#F8FAFC")),
+        legend=dict(font=dict(color="#CBD5E1")),
+        xaxis=dict(
+            gridcolor="#1E293B",
+            tickfont=dict(color="#CBD5E1"),
+            title=dict(font=dict(color="#CBD5E1")),
+        ),
+        yaxis=dict(
+            gridcolor="#1E293B",
+            tickfont=dict(color="#F1F5F9"),
+            title=dict(font=dict(color="#CBD5E1")),
+        ),
+        coloraxis_colorbar=dict(
+            tickfont=dict(color="#CBD5E1"),
+            title=dict(font=dict(color="#CBD5E1")),
+        ),
+        hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC")),
+    )
+    try:
+        fig.update_traces(textfont=dict(color="#E2E8F0"))
+    except Exception:
+        pass
+    if fig.layout.annotations:
+        for ann in fig.layout.annotations:
+            ann.font = dict(color="#F8FAFC")
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Sidebar: Control Center, Light/Dark Toggle, Filters, What-If, LinkedIn Card
 # ---------------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
         """
         <div class="sidebar-workspace-head">
             <span class="sidebar-workspace-title">Control Center</span>
-            <span class="sidebar-workspace-tag">Live</span>
+            <span class="sidebar-workspace-tag">RetentionIQ</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    dark_mode = st.toggle("🌙 Dark Mode", value=False, key="rq_dark_mode")
 
     st.markdown('<div class="sidebar-section-label">Data Source</div>', unsafe_allow_html=True)
     data_mode = st.radio(
@@ -670,14 +306,547 @@ with st.sidebar:
     st.markdown(
         f"""
         <div class="creator-card">
-            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#94A3B8 !important;">Created By</div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14.5px;color:#070B1E !important;margin-top:2px;">Adit Arora</div>
-            <div style="font-size:11.5px;color:#64748B !important;">Operations Strategy · Analytics · AI Automation</div>
+            <div class="creator-kicker">Created By</div>
+            <div class="creator-name">Adit Arora</div>
+            <div class="creator-role">Operations Strategy · Analytics · AI Automation</div>
             <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{LINKEDIN_SVG}Connect on LinkedIn ↗</a>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+# ---------------------------------------------------------------------------
+# Inject Dynamic Theme CSS (Light or Dark) — Keeps Sidebar 100% Visible
+# ---------------------------------------------------------------------------
+T = THEMES["dark" if dark_mode else "light"]
+
+st.markdown(
+    f"""
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+        :root {{
+            color-scheme: {T['color_scheme']} !important;
+            --rq-gradient: linear-gradient(135deg, #0070F3 0%, #2541E8 52%, #6D28D9 100%);
+        }}
+
+        html, body, .stApp,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stAppViewContainer"] > .main,
+        [data-testid="stMain"] {{
+            background-color: {T['canvas']} !important;
+            color: {T['text']} !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        }}
+
+        /* Hide ONLY generic Streamlit top-right buttons (Share, Star, Fork, GitHub, Menu)
+           while preserving the left sidebar toggle button! */
+        [data-testid="stToolbarActions"],
+        [data-testid="stAppDeployButton"],
+        [data-testid="stDecoration"],
+        [data-testid="stStatusWidget"],
+        [data-testid="stMainMenu"],
+        #MainMenu,
+        footer {{
+            display: none !important;
+            visibility: hidden !important;
+        }}
+        header[data-testid="stHeader"] {{
+            background-color: transparent !important;
+        }}
+        header[data-testid="stHeader"] svg,
+        [data-testid="stSidebarCollapseButton"] svg,
+        [data-testid="collapsedControl"] svg {{
+            fill: {T['text']} !important;
+            color: {T['text']} !important;
+        }}
+
+        .block-container {{
+            padding-top: 1.75rem !important;
+            padding-bottom: 2.5rem !important;
+            padding-left: 2rem !important;
+            padding-right: 2rem !important;
+            max-width: 1440px !important;
+        }}
+
+        /* Global typography contrast */
+        .stApp p, .stApp li, .stApp label,
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li,
+        [data-testid="stMarkdownContainer"] strong {{
+            color: {T['text']} !important;
+        }}
+        [data-testid="stCaptionContainer"], .stCaption, [data-testid="stCaptionContainer"] p {{
+            color: {T['muted']} !important;
+        }}
+
+        /* Elevated containers */
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+            background-color: {T['surface']} !important;
+            border: 1px solid {T['border']} !important;
+            border-radius: 16px !important;
+            box-shadow: {T['card_shadow']} !important;
+            padding: 0.35rem 0.45rem !important;
+        }}
+
+        /* Sidebar */
+        section[data-testid="stSidebar"],
+        section[data-testid="stSidebar"] > div {{
+            background-color: {T['surface']} !important;
+            border-right: 1px solid {T['border']} !important;
+        }}
+        section[data-testid="stSidebar"] .block-container {{
+            padding-top: 1.15rem !important;
+            padding-left: 1.2rem !important;
+            padding-right: 1.2rem !important;
+        }}
+        section[data-testid="stSidebar"] label,
+        section[data-testid="stSidebar"] p,
+        section[data-testid="stSidebar"] span,
+        section[data-testid="stSidebar"] div[role="radiogroup"] label p {{
+            color: {T['text']} !important;
+        }}
+
+        /* Inputs, Selectboxes, Multiselects & Dropdown Popovers (Crisp in BOTH Light & Dark) */
+        [data-baseweb="select"] > div,
+        [data-baseweb="input"] > div,
+        [data-baseweb="base-input"] {{
+            background-color: {T['input_bg']} !important;
+            border: 1px solid {T['input_border']} !important;
+            border-radius: 10px !important;
+            color: {T['text']} !important;
+        }}
+        [data-baseweb="select"] span,
+        [data-baseweb="select"] div,
+        [data-baseweb="select"] input,
+        [data-baseweb="input"] input,
+        .stTextInput input {{
+            color: {T['text']} !important;
+            -webkit-text-fill-color: {T['text']} !important;
+        }}
+        [data-baseweb="select"] input::placeholder,
+        .stTextInput input::placeholder {{
+            color: {T['muted']} !important;
+            -webkit-text-fill-color: {T['muted']} !important;
+        }}
+        [data-baseweb="select"] svg {{
+            fill: {T['muted']} !important;
+            color: {T['muted']} !important;
+        }}
+        /* Multiselect selected chips */
+        [data-baseweb="tag"] {{
+            background-color: #2541E8 !important;
+            color: #FFFFFF !important;
+            border-radius: 7px !important;
+        }}
+        [data-baseweb="tag"] span,
+        [data-baseweb="tag"] svg {{
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
+        }}
+        /* Dropdown popover menu list */
+        [data-baseweb="popover"],
+        [data-baseweb="popover"] > div,
+        [data-baseweb="menu"],
+        ul[role="listbox"] {{
+            background-color: {T['popover_bg']} !important;
+            border: 1px solid {T['input_border']} !important;
+            border-radius: 10px !important;
+        }}
+        ul[role="listbox"] li,
+        [role="option"],
+        [role="option"] div,
+        [role="option"] span {{
+            color: {T['text']} !important;
+            background-color: transparent !important;
+        }}
+        ul[role="listbox"] li:hover,
+        [role="option"]:hover,
+        [aria-selected="true"][role="option"] {{
+            background-color: {T['popover_hover']} !important;
+            color: {T['text']} !important;
+        }}
+
+        /* Expander & Radio */
+        div[data-testid="stExpander"] {{
+            background-color: {T['surface_alt']} !important;
+            border: 1px solid {T['border']} !important;
+            border-radius: 12px !important;
+        }}
+        div[data-testid="stExpander"] summary,
+        div[data-testid="stExpander"] summary span,
+        div[data-testid="stExpander"] summary p {{
+            color: {T['text']} !important;
+            font-weight: 600 !important;
+        }}
+        div[data-testid="stFileUploader"] section {{
+            background-color: {T['input_bg']} !important;
+            border: 1px dashed {T['input_border']} !important;
+            color: {T['text']} !important;
+        }}
+
+        .sidebar-workspace-head {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid {T['border']};
+            margin-bottom: 0.75rem;
+        }}
+        .sidebar-workspace-title {{
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: {T['text']} !important;
+        }}
+        .sidebar-workspace-tag {{
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: {T['pill_text']} !important;
+            background: {T['pill_bg']};
+            border: 1px solid {T['pill_border']};
+            padding: 2px 8px;
+            border-radius: 999px;
+        }}
+        .sidebar-section-label {{
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: {T['muted']} !important;
+            margin: 1rem 0 0.4rem 0;
+        }}
+
+        /* Top Brand Header */
+        .rq-topbar {{
+            background: {T['surface']};
+            border: 1px solid {T['border']};
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+            box-shadow: {T['card_shadow']};
+        }}
+        .rq-accent-stripe {{
+            height: 4px;
+            width: 100%;
+            background: var(--rq-gradient);
+        }}
+        .rq-topbar-inner {{
+            padding: 1rem 1.65rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }}
+        .rq-logo-badge {{
+            background: {T['logo_wrap_bg']};
+            padding: {T['logo_wrap_pad']};
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+        }}
+        .rq-brand-logo {{
+            height: 58px;
+            width: auto;
+            display: block;
+        }}
+        .rq-topbar-right {{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }}
+        .rq-status-pill {{
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: {T['pill_bg']};
+            border: 1px solid {T['pill_border']};
+            color: {T['pill_text']} !important;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }}
+        .rq-status-dot {{
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #0070F3;
+            box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.25);
+            display: inline-block;
+        }}
+        .linkedin-pill-btn {{
+            display: inline-flex;
+            align-items: center;
+            background: {T['linkedin_bg']};
+            color: {T['linkedin_text']} !important;
+            text-decoration: none !important;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }}
+        .linkedin-pill-btn:hover {{
+            background: #0A66C2;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(10, 102, 194, 0.35);
+        }}
+
+        /* KPI Cards */
+        .kpi-card {{
+            background: {T['surface']};
+            border: 1px solid {T['border']};
+            border-radius: 15px;
+            padding: 1.2rem 1.3rem;
+            box-shadow: {T['card_shadow']};
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }}
+        .kpi-card::before {{
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--rq-gradient);
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }}
+        .kpi-card:hover {{
+            border-color: #3B82F6;
+            transform: translateY(-1px);
+        }}
+        .kpi-card:hover::before {{ opacity: 1; }}
+        .kpi-top {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.45rem;
+        }}
+        .kpi-label {{
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: {T['muted']} !important;
+        }}
+        .kpi-icon {{
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(0, 112, 243, 0.14), rgba(109, 40, 217, 0.18));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }}
+        .kpi-value {{
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: {T['text']} !important;
+            letter-spacing: -0.025em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+            margin-bottom: 0.55rem;
+        }}
+        .kpi-foot {{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }}
+        .kpi-badge {{
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }}
+        .badge-good {{ background: {T['badge_good_bg']}; color: {T['badge_good_fg']} !important; }}
+        .badge-warn {{ background: {T['badge_warn_bg']}; color: {T['badge_warn_fg']} !important; }}
+        .badge-bad  {{ background: {T['badge_bad_bg']};  color: {T['badge_bad_fg']} !important; }}
+        .badge-info {{ background: {T['badge_info_bg']}; color: {T['badge_info_fg']} !important; }}
+        .kpi-sub {{
+            font-size: 11.5px;
+            color: {T['muted']} !important;
+        }}
+
+        /* Pill Tabs */
+        .stTabs [data-baseweb="tab-list"] {{
+            gap: 8px;
+            background-color: {T['surface']} !important;
+            padding: 7px !important;
+            border-radius: 14px !important;
+            border: 1px solid {T['border']} !important;
+            margin-bottom: 1.25rem !important;
+            box-shadow: {T['card_shadow']} !important;
+        }}
+        .stTabs [data-baseweb="tab"] {{
+            height: 38px !important;
+            border-radius: 9px !important;
+            padding: 0 18px !important;
+            font-size: 0.86rem !important;
+            font-weight: 600 !important;
+            color: {T['muted']} !important;
+            background-color: transparent !important;
+            border: none !important;
+        }}
+        .stTabs [data-baseweb="tab"] p {{
+            color: {T['text_secondary']} !important;
+        }}
+        .stTabs [data-baseweb="tab"]:hover {{
+            background-color: {T['tab_hover']} !important;
+        }}
+        .stTabs [aria-selected="true"] {{
+            background: var(--rq-gradient) !important;
+            box-shadow: 0 4px 12px rgba(37, 65, 232, 0.3) !important;
+        }}
+        .stTabs [aria-selected="true"] p {{
+            color: #FFFFFF !important;
+        }}
+        .stTabs [data-baseweb="tab-highlight"],
+        .stTabs [data-baseweb="tab-border"] {{
+            display: none !important;
+        }}
+
+        /* Buttons */
+        .stButton > button[kind="primary"],
+        .stDownloadButton > button {{
+            background: var(--rq-gradient) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }}
+        .stDownloadButton > button p,
+        .stButton > button[kind="primary"] p {{
+            color: #FFFFFF !important;
+        }}
+
+        /* Section Typography & Strategy Card */
+        .section-heading {{
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: {T['text']} !important;
+            margin: 0.2rem 0 0.15rem 0;
+        }}
+        .section-sub {{
+            font-size: 0.83rem;
+            color: {T['muted']} !important;
+            margin-bottom: 0.75rem;
+        }}
+        .strategy-card {{
+            background: {T['surface']};
+            border: 1px solid {T['border']};
+            border-left: 4px solid #2541E8;
+            border-radius: 14px;
+            padding: 1.4rem 1.65rem;
+            box-shadow: {T['card_shadow']};
+            color: {T['text']} !important;
+        }}
+        .creator-card {{
+            background: {T['creator_grad']};
+            border: 1px solid {T['border']};
+            border-radius: 12px;
+            padding: 0.95rem 1rem;
+            margin-top: 1.2rem;
+        }}
+        .creator-kicker {{
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: {T['muted']} !important;
+        }}
+        .creator-name {{
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 14.5px;
+            color: {T['text']} !important;
+            margin-top: 2px;
+        }}
+        .creator-role {{
+            font-size: 11.5px;
+            color: {T['muted']} !important;
+        }}
+        .creator-card a {{
+            display: inline-flex;
+            align-items: center;
+            margin-top: 0.65rem;
+            background: var(--rq-gradient);
+            color: #FFFFFF !important;
+            text-decoration: none !important;
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            width: 100%;
+            justify-content: center;
+        }}
+        .saas-footer {{
+            margin-top: 2.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid {T['border']};
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: {T['muted']} !important;
+        }}
+        .saas-footer a {{
+            color: #38BDF8 !important;
+            font-weight: 600;
+            text-decoration: none;
+        }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def render_kpi_card(
+    label: str,
+    value: str,
+    badge_text: str,
+    badge_type: str = "info",
+    subtext: str = "",
+    icon: str = "●",
+    tooltip: str = "",
+) -> None:
+    """Render a RetentionIQ brand-styled SaaS KPI card."""
+    title_attr = f' title="{tooltip}"' if tooltip else ""
+    sub_html = f'<span class="kpi-sub">{subtext}</span>' if subtext else ""
+    st.markdown(
+        f"""
+        <div class="kpi-card"{title_attr}>
+            <div class="kpi-top">
+                <span class="kpi-label">{label}</span>
+                <span class="kpi-icon">{icon}</span>
+            </div>
+            <div class="kpi-value">{value}</div>
+            <div class="kpi-foot">
+                <span class="kpi-badge badge-{badge_type}">{badge_text}</span>
+                {sub_html}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 # ---------------------------------------------------------------------------
 # Apply Global Filters & Run Scoring Engine
@@ -710,9 +879,9 @@ cohort_pill = (
     else f"Live Cohort · {len(df_raw):,} Learners · {df_raw['campus'].nunique()} Campuses"
 )
 logo_img_html = (
-    f'<img class="rq-brand-logo" src="data:image/png;base64,{LOGO_B64}" alt="RetentionIQ"/>'
+    f'<div class="rq-logo-badge"><img class="rq-brand-logo" src="data:image/png;base64,{LOGO_B64}" alt="RetentionIQ"/></div>'
     if LOGO_B64
-    else '<div style="font-family:Plus Jakarta Sans,sans-serif;font-size:1.5rem;font-weight:800;color:#070B1E;">RetentionIQ</div>'
+    else '<div style="font-family:Plus Jakarta Sans,sans-serif;font-size:1.5rem;font-weight:800;">RetentionIQ</div>'
 )
 
 st.markdown(
@@ -795,14 +964,14 @@ with tab_exec:
     with c_left:
         with st.container(border=True):
             st.plotly_chart(
-                chart_risk_donut(exec_metrics["risk_tiers"]),
+                apply_chart_theme(chart_risk_donut(exec_metrics["risk_tiers"]), dark_mode),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
             )
     with c_right:
         with st.container(border=True):
             st.plotly_chart(
-                chart_dropout_reasons(exec_metrics["dropout_drivers"]),
+                apply_chart_theme(chart_dropout_reasons(exec_metrics["dropout_drivers"]), dark_mode),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
             )
@@ -875,8 +1044,11 @@ with tab_coll:
     with f_left:
         with st.container(border=True):
             st.plotly_chart(
-                chart_collections_donut(
-                    coll_metrics["total_received"], coll_metrics["total_outstanding"]
+                apply_chart_theme(
+                    chart_collections_donut(
+                        coll_metrics["total_received"], coll_metrics["total_outstanding"]
+                    ),
+                    dark_mode,
                 ),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
@@ -884,7 +1056,7 @@ with tab_coll:
     with f_right:
         with st.container(border=True):
             st.plotly_chart(
-                chart_campus_outstanding(coll_metrics["campus_ledger"]),
+                apply_chart_theme(chart_campus_outstanding(coll_metrics["campus_ledger"]), dark_mode),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
             )
@@ -962,14 +1134,14 @@ with tab_pred:
     with p_left:
         with st.container(border=True):
             st.plotly_chart(
-                chart_risk_drivers(pred_metrics["drivers_df"]),
+                apply_chart_theme(chart_risk_drivers(pred_metrics["drivers_df"]), dark_mode),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
             )
     with p_right:
         with st.container(border=True):
             st.plotly_chart(
-                chart_campus_vulnerability(pred_metrics["campus_vuln"]),
+                apply_chart_theme(chart_campus_vulnerability(pred_metrics["campus_vuln"]), dark_mode),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
             )
@@ -1121,14 +1293,17 @@ with tab_ml:
         with ml_c1:
             with st.container(border=True):
                 st.plotly_chart(
-                    chart_roc_curves(ml_bundle["models"]),
+                    apply_chart_theme(chart_roc_curves(ml_bundle["models"]), dark_mode),
                     use_container_width=True,
                     config=PLOTLY_CONFIG,
                 )
         with ml_c2:
             with st.container(border=True):
                 st.plotly_chart(
-                    chart_feature_importance(res["feature_importance"], selected_model),
+                    apply_chart_theme(
+                        chart_feature_importance(res["feature_importance"], selected_model),
+                        dark_mode,
+                    ),
                     use_container_width=True,
                     config=PLOTLY_CONFIG,
                 )
@@ -1139,7 +1314,12 @@ with tab_ml:
 
         with st.container(border=True):
             st.plotly_chart(
-                chart_rule_vs_ml_scatter(ml_scored, float(ml_threshold), risk_cfg.high_risk_cutoff),
+                apply_chart_theme(
+                    chart_rule_vs_ml_scatter(
+                        ml_scored, float(ml_threshold), risk_cfg.high_risk_cutoff
+                    ),
+                    dark_mode,
+                ),
                 use_container_width=True,
                 config=PLOTLY_CONFIG,
             )
