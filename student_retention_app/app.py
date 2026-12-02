@@ -1,7 +1,9 @@
 """RetentionIQ — Student Retention & Predictive Dropout Intelligence Platform.
 
-SaaS-grade Python + Streamlit portfolio application inspired by the RetentionIQ
-brand identity (Electric Azure → Vibrant Violet, Midnight Ink, pure white surfaces).
+Modern SaaS-grade Python + Streamlit portfolio application harmonized with the
+RetentionIQ brand identity (Electric Azure → Vibrant Violet, Midnight Ink,
+pure white elevated surfaces). Enforces a consistent light SaaS theme across
+all browser/OS dark-mode settings.
 """
 
 from __future__ import annotations
@@ -45,7 +47,13 @@ from src.risk_engine import (
     score_active_students,
 )
 
-LOGO_PATH = Path(__file__).resolve().parent / "retentioniq_logo.png"
+BASE_DIR = Path(__file__).resolve().parent
+_LOGO_CANDIDATES = [
+    BASE_DIR / "retentioniq_logo.png",
+    BASE_DIR / "assets" / "retentioniq_logo.png",
+]
+LOGO_PATH = next((p for p in _LOGO_CANDIDATES if p.exists()), _LOGO_CANDIDATES[0])
+
 LINKEDIN_URL = "https://www.linkedin.com/in/adittarora/"
 LINKEDIN_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" '
@@ -57,7 +65,6 @@ LINKEDIN_SVG = (
 )
 
 
-@st.cache_data(show_spinner=False)
 def get_logo_base64() -> str:
     if LOGO_PATH.exists():
         return base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
@@ -65,7 +72,7 @@ def get_logo_base64() -> str:
 
 
 # ---------------------------------------------------------------------------
-# Page Configuration & RetentionIQ Brand Design System CSS
+# Page Configuration & Forced-Light RetentionIQ SaaS Design System
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="RetentionIQ · Student Retention & Predictive Dropout Intelligence",
@@ -82,63 +89,164 @@ st.markdown(
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
         :root {
+            color-scheme: light !important;
             --rq-midnight: #070B1E;
             --rq-blue: #0070F3;
             --rq-indigo: #2541E8;
             --rq-violet: #6D28D9;
             --rq-gradient: linear-gradient(135deg, #0070F3 0%, #2541E8 52%, #6D28D9 100%);
             --rq-surface: #FFFFFF;
-            --rq-canvas: #F5F7FC;
-            --rq-border: #E5EAF5;
+            --rq-canvas: #F4F7FC;
+            --rq-border: #E2E8F4;
             --rq-muted: #64748B;
         }
 
-        html, body, [class*="css"] {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: var(--rq-midnight);
-        }
-        #MainMenu, footer { visibility: hidden; }
-        .block-container {
-            padding-top: 1.25rem !important;
-            padding-bottom: 2.5rem !important;
-            max-width: 1440px;
+        /* Force consistent light SaaS canvas even in browser/OS Dark Mode */
+        html, body, .stApp,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stAppViewContainer"] > .main,
+        [data-testid="stMain"] {
+            background-color: #F4F7FC !important;
+            color: #070B1E !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
         }
 
-        /* Sidebar */
+        /* Hide generic Streamlit top toolbar (Share, Star, Edit, GitHub, Fork, Menu) */
+        div[data-testid="stToolbar"],
+        div[data-testid="stDecoration"],
+        div[data-testid="stStatusWidget"],
+        .stAppToolbar,
+        #MainMenu,
+        footer {
+            display: none !important;
+            visibility: hidden !important;
+        }
+        header[data-testid="stHeader"] {
+            background: transparent !important;
+            height: 2.2rem !important;
+            pointer-events: none;
+        }
+        header[data-testid="stHeader"] button {
+            pointer-events: auto;
+            color: #070B1E !important;
+        }
+
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-bottom: 2.5rem !important;
+            padding-left: 2rem !important;
+            padding-right: 2rem !important;
+            max-width: 1440px !important;
+        }
+
+        /* Force dark readable text on all Streamlit markdown/labels in Dark Mode */
+        .stApp p, .stApp li, .stApp span, .stApp label,
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+        [data-testid="stMarkdownContainer"] {
+            color: #070B1E;
+        }
+        [data-testid="stCaptionContainer"], .stCaption {
+            color: #64748B !important;
+        }
+
+        /* Force white elevated cards for st.container(border=True) in Dark Mode */
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            background-color: #FFFFFF !important;
+            border: 1px solid #E2E8F4 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 2px 12px rgba(7, 11, 30, 0.035) !important;
+            padding: 0.35rem 0.45rem !important;
+        }
+
+        /* Sidebar SaaS Styling (immune to Dark Mode) */
         section[data-testid="stSidebar"] {
-            background-color: #FFFFFF;
-            border-right: 1px solid var(--rq-border);
+            background-color: #FFFFFF !important;
+            border-right: 1px solid #E2E8F4 !important;
+        }
+        section[data-testid="stSidebar"] > div {
+            background-color: #FFFFFF !important;
         }
         section[data-testid="stSidebar"] .block-container {
-            padding-top: 1rem !important;
+            padding-top: 1.25rem !important;
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
         }
-        .sidebar-logo-wrap {
-            padding: 0.25rem 0.1rem 0.9rem 0.1rem;
+        section[data-testid="stSidebar"] label,
+        section[data-testid="stSidebar"] p,
+        section[data-testid="stSidebar"] span,
+        section[data-testid="stSidebar"] div[role="radiogroup"] label {
+            color: #0F172A !important;
+        }
+        section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+        section[data-testid="stSidebar"] [data-baseweb="input"] > div,
+        .stApp [data-baseweb="select"] > div,
+        .stApp [data-baseweb="input"] > div {
+            background-color: #F8FAFC !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 10px !important;
+            color: #070B1E !important;
+        }
+        section[data-testid="stSidebar"] input,
+        .stApp input {
+            color: #070B1E !important;
+            -webkit-text-fill-color: #070B1E !important;
+        }
+        /* Override default Streamlit red radio/slider accents to RetentionIQ Indigo */
+        [data-baseweb="radio"] div[aria-checked="true"],
+        [data-baseweb="radio"] input:checked + div {
+            border-color: #2541E8 !important;
+        }
+        div[data-testid="stExpander"] {
+            background-color: #F8FAFC !important;
+            border: 1px solid #E2E8F4 !important;
+            border-radius: 12px !important;
+        }
+        div[data-testid="stExpander"] summary {
+            color: #070B1E !important;
+            font-weight: 600 !important;
+        }
+
+        .sidebar-workspace-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.85rem;
             border-bottom: 1px solid #EEF2FA;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
         }
-        .sidebar-logo-wrap img {
-            width: 100%;
-            max-width: 225px;
-            height: auto;
-            display: block;
+        .sidebar-workspace-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: #070B1E !important;
+            letter-spacing: -0.01em;
+        }
+        .sidebar-workspace-tag {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #2541E8 !important;
+            background: #EEF2FF;
+            padding: 3px 8px;
+            border-radius: 999px;
         }
         .sidebar-section-label {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            color: #94A3B8;
-            margin: 1rem 0 0.4rem 0;
+            color: #94A3B8 !important;
+            margin: 1.1rem 0 0.45rem 0;
         }
 
         /* Top Pure-White Brand Header with Electric-Blue-to-Violet Accent Bar */
         .rq-topbar {
             background: #FFFFFF;
-            border: 1px solid var(--rq-border);
+            border: 1px solid #E2E8F4;
             border-radius: 16px;
             overflow: hidden;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.25rem;
             box-shadow: 0 4px 20px rgba(7, 11, 30, 0.045);
         }
         .rq-accent-stripe {
@@ -147,7 +255,7 @@ st.markdown(
             background: var(--rq-gradient);
         }
         .rq-topbar-inner {
-            padding: 1rem 1.65rem;
+            padding: 1.05rem 1.75rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -155,7 +263,7 @@ st.markdown(
             gap: 1rem;
         }
         .rq-brand-logo {
-            height: 60px;
+            height: 66px;
             width: auto;
             display: block;
         }
@@ -171,28 +279,28 @@ st.markdown(
             gap: 7px;
             background: #EFF6FF;
             border: 1px solid #BFDBFE;
-            color: #1D4ED8;
-            padding: 6px 12px;
+            color: #1D4ED8 !important;
+            padding: 6px 13px;
             border-radius: 999px;
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 600;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.01em;
         }
         .rq-status-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
             background: #0070F3;
-            box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.2);
+            box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.22);
             display: inline-block;
         }
         .linkedin-pill-btn {
             display: inline-flex;
             align-items: center;
-            background: var(--rq-midnight);
+            background: #070B1E;
             color: #FFFFFF !important;
             text-decoration: none !important;
-            padding: 8px 15px;
+            padding: 8px 16px;
             border-radius: 10px;
             font-size: 12.5px;
             font-weight: 600;
@@ -202,15 +310,15 @@ st.markdown(
         .linkedin-pill-btn:hover {
             background: #0A66C2;
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);
+            box-shadow: 0 4px 14px rgba(10, 102, 194, 0.3);
         }
 
         /* Brand-Matched SaaS KPI Cards */
         .kpi-card {
             background: #FFFFFF;
-            border: 1px solid var(--rq-border);
-            border-radius: 14px;
-            padding: 1.15rem 1.25rem;
+            border: 1px solid #E2E8F4;
+            border-radius: 15px;
+            padding: 1.2rem 1.3rem;
             box-shadow: 0 2px 10px rgba(7, 11, 30, 0.03);
             transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
             position: relative;
@@ -230,7 +338,7 @@ st.markdown(
         }
         .kpi-card:hover {
             border-color: #C7D2FE;
-            box-shadow: 0 8px 22px rgba(37, 65, 232, 0.08);
+            box-shadow: 0 8px 24px rgba(37, 65, 232, 0.08);
             transform: translateY(-1px);
         }
         .kpi-card:hover::before {
@@ -243,18 +351,18 @@ st.markdown(
             margin-bottom: 0.45rem;
         }
         .kpi-label {
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #64748B;
+            letter-spacing: 0.07em;
+            color: #64748B !important;
         }
         .kpi-icon {
             width: 32px;
             height: 32px;
             border-radius: 9px;
             background: linear-gradient(135deg, rgba(0, 112, 243, 0.10), rgba(109, 40, 217, 0.12));
-            color: #2541E8;
+            color: #2541E8 !important;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -262,9 +370,9 @@ st.markdown(
         }
         .kpi-value {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.85rem;
+            font-size: 1.9rem;
             font-weight: 800;
-            color: var(--rq-midnight);
+            color: #070B1E !important;
             letter-spacing: -0.025em;
             font-variant-numeric: tabular-nums;
             line-height: 1.15;
@@ -284,42 +392,66 @@ st.markdown(
             font-size: 11px;
             font-weight: 600;
         }
-        .badge-good { background: #ECFDF5; color: #059669; }
-        .badge-warn { background: #FFFBEB; color: #D97706; }
-        .badge-bad  { background: #FEF2F2; color: #DC2626; }
-        .badge-info { background: #EFF6FF; color: #0070F3; }
+        .badge-good { background: #ECFDF5; color: #059669 !important; }
+        .badge-warn { background: #FFFBEB; color: #D97706 !important; }
+        .badge-bad  { background: #FEF2F2; color: #DC2626 !important; }
+        .badge-info { background: #EFF6FF; color: #0070F3 !important; }
         .kpi-sub {
             font-size: 11.5px;
-            color: #64748B;
+            color: #64748B !important;
         }
 
-        /* Electric-Blue-to-Violet Pill Tabs */
+        /* Segmented SaaS Pill Tab Bar */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 6px;
-            background-color: #FFFFFF;
-            padding: 6px;
-            border-radius: 13px;
-            border: 1px solid var(--rq-border);
-            margin-bottom: 1.15rem;
-            box-shadow: 0 2px 8px rgba(7, 11, 30, 0.025);
+            gap: 8px;
+            background-color: #FFFFFF !important;
+            padding: 7px !important;
+            border-radius: 14px !important;
+            border: 1px solid #E2E8F4 !important;
+            margin-bottom: 1.25rem !important;
+            box-shadow: 0 2px 10px rgba(7, 11, 30, 0.03) !important;
         }
         .stTabs [data-baseweb="tab"] {
-            height: 38px;
-            border-radius: 9px;
-            padding: 0 16px;
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: #4B5563;
-            background-color: transparent;
-            border: none;
+            height: 38px !important;
+            border-radius: 9px !important;
+            padding: 0 18px !important;
+            font-size: 0.86rem !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            background-color: transparent !important;
+            border: none !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .stTabs [data-baseweb="tab"]:hover {
+            background-color: #F1F5F9 !important;
+            color: #070B1E !important;
         }
         .stTabs [aria-selected="true"] {
             background: var(--rq-gradient) !important;
             color: #FFFFFF !important;
-            box-shadow: 0 4px 12px rgba(37, 65, 232, 0.25);
+            box-shadow: 0 4px 12px rgba(37, 65, 232, 0.28) !important;
         }
-        .stTabs [data-baseweb="tab-highlight"] {
-            display: none;
+        .stTabs [aria-selected="true"] p {
+            color: #FFFFFF !important;
+        }
+        .stTabs [data-baseweb="tab-highlight"],
+        .stTabs [data-baseweb="tab-border"] {
+            display: none !important;
+        }
+
+        /* Primary buttons & download buttons */
+        .stButton > button[kind="primary"],
+        .stDownloadButton > button {
+            background: var(--rq-gradient) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 3px 10px rgba(37, 65, 232, 0.22) !important;
+        }
+        .stButton > button[kind="primary"]:hover,
+        .stDownloadButton > button:hover {
+            opacity: 0.93 !important;
         }
 
         /* Section Typography & Cards */
@@ -327,38 +459,39 @@ st.markdown(
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.05rem;
             font-weight: 700;
-            color: var(--rq-midnight);
+            color: #070B1E !important;
             margin: 0.2rem 0 0.15rem 0;
         }
         .section-sub {
             font-size: 0.83rem;
-            color: #64748B;
+            color: #64748B !important;
             margin-bottom: 0.75rem;
         }
         .strategy-card {
             background: #FFFFFF;
-            border: 1px solid var(--rq-border);
+            border: 1px solid #E2E8F4;
             border-left: 4px solid #2541E8;
-            border-radius: 12px;
-            padding: 1.35rem 1.6rem;
-            box-shadow: 0 2px 10px rgba(7, 11, 30, 0.03);
+            border-radius: 14px;
+            padding: 1.4rem 1.65rem;
+            box-shadow: 0 2px 12px rgba(7, 11, 30, 0.035);
+            color: #070B1E !important;
         }
         .creator-card {
             background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
-            border: 1px solid var(--rq-border);
+            border: 1px solid #E2E8F4;
             border-radius: 12px;
-            padding: 0.9rem 1rem;
-            margin-top: 1rem;
+            padding: 0.95rem 1rem;
+            margin-top: 1.25rem;
         }
         .creator-card a {
             display: inline-flex;
             align-items: center;
-            margin-top: 0.6rem;
+            margin-top: 0.65rem;
             background: var(--rq-gradient);
             color: #FFFFFF !important;
             text-decoration: none !important;
-            padding: 7px 12px;
-            border-radius: 8px;
+            padding: 8px 12px;
+            border-radius: 9px;
             font-size: 12px;
             font-weight: 600;
             width: 100%;
@@ -370,17 +503,17 @@ st.markdown(
         .saas-footer {
             margin-top: 2.25rem;
             padding-top: 1rem;
-            border-top: 1px solid var(--rq-border);
+            border-top: 1px solid #E2E8F4;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 0.75rem;
             font-size: 0.82rem;
-            color: #64748B;
+            color: #64748B !important;
         }
         .saas-footer a {
-            color: #0070F3;
+            color: #0070F3 !important;
             font-weight: 600;
             text-decoration: none;
         }
@@ -440,16 +573,18 @@ def run_ml_training(df_for_ml: pd.DataFrame) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Sidebar: RetentionIQ Logo, Data Source, Filters, What-If, LinkedIn Card
+# Sidebar: Clean Workspace Controls + LinkedIn Creator Card
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    if LOGO_B64:
-        st.markdown(
-            f'<div class="sidebar-logo-wrap"><img src="data:image/png;base64,{LOGO_B64}" alt="RetentionIQ Logo"/></div>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown("### RetentionIQ")
+    st.markdown(
+        """
+        <div class="sidebar-workspace-head">
+            <span class="sidebar-workspace-title">Control Center</span>
+            <span class="sidebar-workspace-tag">Live</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown('<div class="sidebar-section-label">Data Source</div>', unsafe_allow_html=True)
     data_mode = st.radio(
@@ -535,9 +670,9 @@ with st.sidebar:
     st.markdown(
         f"""
         <div class="creator-card">
-            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#94A3B8;">Created By</div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14.5px;color:#070B1E;margin-top:2px;">Adit Arora</div>
-            <div style="font-size:11.5px;color:#64748B;">Operations Strategy · Analytics · AI Automation</div>
+            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#94A3B8 !important;">Created By</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14.5px;color:#070B1E !important;margin-top:2px;">Adit Arora</div>
+            <div style="font-size:11.5px;color:#64748B !important;">Operations Strategy · Analytics · AI Automation</div>
             <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{LINKEDIN_SVG}Connect on LinkedIn ↗</a>
         </div>
         """,
@@ -577,7 +712,7 @@ cohort_pill = (
 logo_img_html = (
     f'<img class="rq-brand-logo" src="data:image/png;base64,{LOGO_B64}" alt="RetentionIQ"/>'
     if LOGO_B64
-    else '<div style="font-family:Plus Jakarta Sans,sans-serif;font-size:1.5rem;font-weight:800;">RetentionIQ</div>'
+    else '<div style="font-family:Plus Jakarta Sans,sans-serif;font-size:1.5rem;font-weight:800;color:#070B1E;">RetentionIQ</div>'
 )
 
 st.markdown(
